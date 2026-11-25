@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+.env
+*.pth
+*.pt
+*.h5
+*.keras
+dataset/
