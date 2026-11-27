@@ -1,11 +1,19 @@
+
 .venv/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .vscode/
 .env
+
+# Dataset
+dataset/
+
+# Extracted features
+features/
+
+# Model weights
 *.pth
 *.pt
 *.h5
 *.keras
-dataset/
