@@ -1,19 +1,49 @@
-
-.venv/
+# Python
 __pycache__/
 *.py[cod]
-.ipynb_checkpoints/
-.vscode/
+*.pyo
+.venv/
+venv/
+env/
+
+# Environment variables
 .env
+.env.*
 
-# Dataset
-dataset/
+# Editors
+.vscode/
+.idea/
 
-# Extracted features
-features/
-
-# Model weights
+# Model checkpoints and weights
 *.pth
 *.pt
+*.ckpt
 *.h5
 *.keras
+*.onnx
+models/*
+!models/.gitkeep
+
+# Dataset and extracted features
+dataset/
+datasets/
+flickr30k-images/
+features/
+test_images/
+*.npy
+
+# Archives and temporary files
+*.zip
+*.tar
+*.tar.gz
+*.log
+
+# Old nested working project
+/Flickr30k_Attention_Captioner/
+
+# Training-only configuration
+/config.json
+
+# OS files
+.DS_Store
+Thumbs.db

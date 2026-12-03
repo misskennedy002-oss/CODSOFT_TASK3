@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="Generate image captions with a Flickr30k-trained Attention-LSTM model and see ResNet101 ImageNet predictions.">
+  <title>Visionary — Image Captioning AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Visionary home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <span>visionary<span class="brand-dot">.</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="model-chip"><span class="chip-dot"></span> FLICKR30K MODEL</span>
+        <div class="system-status" id="systemStatus"><span class="status-dot"></span><span id="statusText">Checking model</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-line"></span> AI-POWERED IMAGE UNDERSTANDING</div>
+        <h1>Give your images<br><span>a voice.</span></h1>
+        <p class="hero-copy">Upload a photograph and let two vision models interpret it — one identifies, the other describes.</p>
+      </section>
+
+      <section class="workspace" aria-label="Image captioning workspace">
+        <div class="section-heading">
+          <div>
+            <span class="step-label">01 / INPUT</span>
+            <h2>Choose an image</h2>
+          </div>
+          <span class="file-note">JPG, PNG or WEBP <span>·</span> up to 10 MB</span>
+        </div>
+
+        <div class="upload-card" id="dropZone" tabindex="0" role="button" aria-label="Choose an image or drop it here">
+          <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <div class="upload-empty" id="uploadEmpty">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/><path d="M12 13.5 15 10.5"/></svg></div>
+            <h3>Drop your image here</h3>
+            <p>or <button class="text-button" id="browseButton" type="button">browse files</button> from your device</p>
+            <span class="upload-hint">Your image stays on this computer</span>
+          </div>
+          <div class="preview-wrap" id="previewWrap" hidden>
+            <img id="imagePreview" alt="Selected image preview">
+            <div class="preview-overlay"><span class="preview-filename" id="previewFilename"></span><button class="remove-button" id="removeButton" type="button" aria-label="Remove selected image">×</button></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <div class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Processed locally on your machine</div>
+          <button class="generate-button" id="generateButton" type="button" disabled>
+            <span class="button-label">Generate insights</span>
+            <span class="button-arrow">↗</span>
+          </button>
+        </div>
+        <p class="error-message" id="errorMessage" role="alert" hidden></p>
+      </section>
+
+      <section class="results-section" id="resultsSection" hidden aria-live="polite">
+        <div class="results-heading">
+          <div><span class="step-label">02 / OUTPUT</span><h2>Here's what the models see</h2></div>
+          <span class="result-file" id="resultFilename"></span>
+        </div>
+        <div class="results-grid">
+          <article class="result-card classifier-card">
+            <div class="card-topline"><span class="result-icon classifier-icon">◎</span><span class="card-kicker">RESNET101 · IMAGENET</span><span class="card-index">01</span></div>
+            <h3>Top classification</h3>
+            <p class="card-description">The most likely ImageNet category predicted by ResNet101.</p>
+            <div class="prediction-label" id="classificationLabel">—</div>
+            <div class="confidence-row"><span>Model confidence</span><strong id="confidenceValue">—</strong></div>
+            <div class="confidence-track"><span id="confidenceBar"></span></div>
+          </article>
+          <article class="result-card caption-card">
+            <div class="card-topline"><span class="result-icon caption-icon">✳</span><span class="card-kicker">ATTENTION + LSTM · FLICKR30K</span><span class="card-index">02</span></div>
+            <h3>Generated caption</h3>
+            <p class="card-description">A natural-language description generated by your trained captioning model.</p>
+            <blockquote id="captionText">—</blockquote>
+            <div class="caption-footnote"><span class="caption-pulse"></span> Generated by your trained model</div>
+          </article>
+        </div>
+        <button class="try-another-button" id="tryAnotherButton" type="button">↻ &nbsp; Try another image</button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">VISIONARY<span>.</span></div>
+      <div>ResNet101 · Spatial Attention · LSTM</div>
+      <div class="footer-right">Built with PyTorch <span>✦</span> Flickr30k</div>
+    </footer>
+  </div>
+</body>
+</html>
