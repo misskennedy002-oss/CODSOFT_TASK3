@@ -1,62 +1,43 @@
 # Flickr30k Image Captioning AI
 
-A local web application that analyses an uploaded photograph in two ways:
+A local web application that analyses an uploaded image and returns two results:
 
-1. **ResNet101 ImageNet top-1 classification** — predicts the most likely ImageNet class and its confidence.
-2. **Flickr30k image caption generation** — uses a ResNet101 spatial feature map with additive attention and an LSTM decoder trained on Flickr30k.
+1. **ResNet101 ImageNet classification** — the top-1 ImageNet class label and its classification confidence.
+2. **Generated image caption** — a sentence produced by the Flickr30k-trained ResNet101 + Additive Attention + LSTM captioning model.
 
-The application does not retrain the model. The FastAPI backend serves the HTML/CSS/JavaScript frontend and the prediction API from one local address.
+The application provides a browser-based interface backed by FastAPI. It runs locally on your computer; a separately hosted service or GitHub Pages is not required for local predictions.
 
-## 1. Download the trained model checkpoint
+## Model download and placement
 
-The trained checkpoint is **not stored in the Git repository** because it is approximately 169 MB. Download it from the project's GitHub Release:
+The trained model weights must be downloaded separately before starting the application.
 
-**[Download the trained model — GitHub Release v1.0.0](https://github.com/misskennedy002-oss/CODSOFT_TASK3/releases/tag/v1.0.0)**
+1. Open the project's [v1.0.0 GitHub Release](https://github.com/misskennedy002-oss/CODSOFT_TASK3/releases/tag/v1.0.0).
+2. In the release assets, download **`resnet101_attention_lstm_flickr30k.zip`**. GitHub also displays automatically generated source-code archives; those are not the trained model.
+3. Extract the downloaded ZIP file.
+4. Copy the extracted file **`resnet101_attention_lstm_flickr30k.pth`** into the repository's `models` folder.
 
-On the release page, download the asset named:
-
-```text
-resnet101_attention_lstm_flickr30k.zip
-```
-
-Extract the ZIP. It should contain:
+The expected model path is:
 
 ```text
-resnet101_attention_lstm_flickr30k.pth
+models/resnet101_attention_lstm_flickr30k.pth
 ```
 
-Put that `.pth` file directly inside the `models` folder in the project root. The final path must be:
+Do not place the ZIP file itself in `models`; the application expects the extracted `.pth` checkpoint. The separate `vocabulary.json` file is included in the repository and must remain at the repository root.
 
-```text
-Image_Captioning_AI/models/resnet101_attention_lstm_flickr30k.pth
-```
+The Flickr30k dataset is not required to run inference and is not included in the repository or model release.
 
-Do not put the ZIP itself in `models`, and do not leave the `.pth` file inside an extra nested folder. `vocabulary.json` is already included in the repository; no separate vocabulary download is needed.
+## Requirements
 
-On Windows PowerShell, verify the checkpoint is in the right place:
+- Windows 10/11 or another operating system supported by Python and PyTorch.
+- Python 3.12 is recommended.
+- CPU inference is supported. CUDA is selected automatically when available.
+- An internet connection is needed on the first run if the pretrained ResNet101 ImageNet weights are not already cached by Torchvision.
 
-```powershell
-Test-Path .\models\resnet101_attention_lstm_flickr30k.pth
-```
+## Installation on Windows
 
-The expected result is `True`.
+Open PowerShell in the cloned repository folder (the folder containing `backend`, `frontend`, `models`, and `requirements.txt`).
 
-> Only load the checkpoint obtained from the project's official release. PyTorch checkpoint files can contain data that should not be loaded from untrusted sources.
-
-## 2. Requirements
-
-- Windows 10/11 or another Python-supported operating system
-- Python 3.12 recommended
-- CPU supported; CUDA is used automatically when available
-- Internet access on the first run if Torchvision's pretrained ResNet101 ImageNet weights are not already cached
-
-The first run may download the pretrained ResNet101 weights (`ResNet101_Weights.IMAGENET1K_V2`) using Torchvision. This is separate from the Flickr30k-trained `.pth` decoder checkpoint downloaded above.
-
-## 3. Setup on Windows
-
-Open PowerShell in the repository root (the folder containing `backend`, `frontend`, `models` and `requirements.txt`).
-
-Create and activate a virtual environment:
+### 1. Create and activate a virtual environment
 
 ```powershell
 py -3.12 -m venv .venv
@@ -64,97 +45,86 @@ py -3.12 -m venv .venv
 python -m pip install --upgrade pip
 ```
 
-Install CPU PyTorch and Torchvision on a laptop without an NVIDIA GPU:
+### 2. Install PyTorch
+
+For a Windows computer without an NVIDIA GPU, install the CPU builds of PyTorch and Torchvision:
 
 ```powershell
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
 
-If PyTorch and Torchvision are already installed and working in this environment, do not reinstall them.
+If compatible PyTorch and Torchvision versions are already installed in the active virtual environment, do not reinstall them.
 
-Install the application dependencies:
+### 3. Install the application dependencies
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-## 4. Run the application
+### 4. Confirm the required model files are present
 
-From the repository root, run:
+Check that both files exist:
+
+```text
+models/resnet101_attention_lstm_flickr30k.pth
+vocabulary.json
+```
+
+### 5. Start the application
+
+Run this command from the repository root:
 
 ```powershell
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Then open:
+When the server has started, open the application in a browser:
 
 **http://127.0.0.1:8000**
 
-The frontend is served by FastAPI at `/`; its CSS and JavaScript are served under `/static`. The API documentation is at **http://127.0.0.1:8000/docs**.
+The interactive FastAPI API documentation is available at:
 
-Keep the terminal open while using the app. The first startup loads the caption checkpoint and ResNet101. The models are loaded once at startup, not once per image.
+**http://127.0.0.1:8000/docs**
 
-### API endpoints
+Keep the terminal window open while using the application. Stop the server with `Ctrl+C`.
+
+## API endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Reports model readiness and selected device |
-| `POST` | `/api/predict` | Accepts an image in multipart field `image` and returns both predictions |
+| `GET` | `/api/health` | Reports whether the model service has loaded and which device is being used. |
+| `POST` | `/api/predict` | Accepts an uploaded image and returns the ResNet101 top-1 classification and generated caption. |
 
-Accepted formats: JPG/JPEG, PNG and WEBP. Maximum upload size: 10 MB. Images are processed in memory and are not saved by the backend.
+The prediction endpoint expects the image in a multipart form field named `image`.
 
-## 5. Run tests
+Supported formats: JPG/JPEG, PNG, and WEBP. Maximum upload size: 10 MB.
 
-Install the development/test dependencies:
+## Model and inference details
 
-```powershell
-python -m pip install -r requirements-dev.txt
-```
+The captioning model was trained using the Flickr30k dataset and the following architecture:
 
-Run the automated tests:
+- **Visual encoder:** ResNet101 with ImageNet `IMAGENET1K_V2` pretrained weights.
+- **Encoder usage during training:** the ResNet101 feature extractor was frozen while spatial image features were extracted.
+- **Spatial representation:** a `7 × 7` feature map, represented as 49 regions with 2048 features per region.
+- **Attention:** additive spatial attention with a 512-dimensional attention representation.
+- **Decoder:** LSTM with 256-dimensional word embeddings and a 512-dimensional hidden state.
+- **Vocabulary:** 11,708 tokens, including the special tokens `<PAD>`, `<START>`, `<END>`, and `<UNK>`.
+- **Maximum generation length:** 40 tokens.
 
-```powershell
-python -m pytest -q
-```
+The inference implementation follows the model definition and generation procedure in the training notebook. It uses the Torchvision weight preset's `weights.transforms()` preprocessing and strictly loads the decoder state dictionary.
 
-The API tests use a lightweight fake prediction service to test HTTP routes, upload validation, static frontend delivery and response shape without downloading the ImageNet model. The checkpoint tests load the actual `.pth` file, compare the vocabulary and strictly load the trained decoder. If the checkpoint has not been downloaded, checkpoint-dependent tests are skipped; download it using Section 1 to run those checks.
+The ImageNet classification result and the generated caption are different outputs. The classification confidence is the probability assigned to the top-1 ImageNet class; it is not a confidence score for the generated caption.
 
-See [docs/TESTING.md](docs/TESTING.md) for the test plan and manual GUI checklist.
+The checkpoint records a best epoch of 12, training loss of approximately 2.6817, and validation loss of approximately 3.1174. Validation loss is a training metric and should not be interpreted as caption accuracy.
 
-## 6. Add and evaluate sample photographs
+## Behaviour and limitations
 
-Place photos that you are permitted to redistribute in `sample_photos/`. Prefer photographs showing people doing everyday outdoor activities (walking, cycling, running, playing sports, hiking, or interacting in public spaces), because these are closer to many Flickr30k scenes.
+- The model service loads the checkpoint and ResNet101 when the FastAPI application starts; the models are not reloaded for every uploaded image.
+- Uploaded image data is processed in memory. The application does not save uploaded images as part of the prediction endpoint.
+- CPU inference can take longer than GPU inference.
+- The captioning model learned from Flickr30k. It may perform better on scenes and activities similar to that dataset and may produce incomplete, repetitive, or inaccurate captions for unfamiliar scenes.
+- The ImageNet classifier is limited to its predefined ImageNet categories. Its top-1 label may not describe every detail in an image.
 
-For each photo, record the creator, source page URL, licence name and licence URL in `sample_photos/ATTRIBUTION.csv`. A photo being visible on a website does **not** mean it is free to redistribute. Use only images whose licence permits redistribution in this repository, and follow any attribution requirements. Do not upload Flickr30k dataset images unless you have independently confirmed that redistribution is allowed.
+## Dataset
 
-Once sample photos have been added, run the batch evaluation script from the repository root:
-
-```powershell
-python scripts/evaluate_sample_photos.py
-```
-
-It runs both predictions on every supported image in `sample_photos/` and writes local reports to `sample_photos/results/`. These generated reports are ignored by Git. Review the captions manually before marking any image as a good example; a plausible ImageNet class does not automatically mean the generated sentence is accurate.
-
-The `sample_photos/` folder currently contains its instructions and attribution manifest template. Add the actual licensed image files only after their source and reuse terms are verified.
-
-## 7. How inference follows the training notebook
-
-The inference service follows the supplied training cells:
-
-- `ResNet101_Weights.IMAGENET1K_V2` and the preset's `weights.transforms()` preprocessing.
-- ResNet101 convolutional stages through `layer4` produce a `[B, 2048, 7, 7]` feature map.
-- The feature map is transformed to `[B, 49, 2048]` using `flatten(2).transpose(1, 2).contiguous()`.
-- The `AdditiveAttention` and `AttentionCaptioner` classes preserve the training module names, dimensions and forward/generation logic.
-- Greedy generation uses the special-token IDs and `max_length` stored in the checkpoint configuration.
-- The decoder checkpoint is loaded with `strict=True`; `vocabulary.json` is checked against the vocabulary embedded in the checkpoint.
-- The ResNet101 ImageNet classification head uses the same spatial map as the caption decoder, so a second ResNet101 backbone is not loaded.
-
-The ResNet top-1 result is a 1,000-class ImageNet classification, not a caption and not a Flickr30k accuracy score.
-
-## 8. Model and evaluation notes
-
-The supplied checkpoint records best epoch 12, training loss `2.6817` and validation loss `3.1174`. These are the training run's loss values, not a BLEU/METEOR score or a guarantee that every generated caption is correct. See [docs/MODEL_CARD.md](docs/MODEL_CARD.md) for model details and limitations.
-
-## 9. GitHub Pages note
-
-GitHub Pages can host static HTML/CSS/JavaScript, but it cannot run this Python FastAPI/PyTorch backend. The current frontend is already integrated with FastAPI for local use. Making the application work as a public website would require deploying the backend separately and configuring the frontend to call that backend over HTTPS.
+The model was trained using Flickr30k. The dataset, source image archive, and extracted feature cache are not distributed in this repository. The GitHub release provides the trained model checkpoint inside the downloadable ZIP asset, not the Flickr30k photographs.
